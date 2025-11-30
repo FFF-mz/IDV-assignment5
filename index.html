@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IDV Assignment 5 – Integrated Page</title>
+
+  <!-- D3 for Assignment 3 & 4 -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color-scheme: light;
+    }
+    body {
+      margin: 0;
+      background: #f5f5f7;
+      color: #111;
+    }
+    a { color: inherit; }
+
+    /* ----- Global layout for Assignment 5 ----- */
+    .page-header {
+      background: #111827;
+      color: #f9fafb;
+      padding: 16px 20px;
+    }
+    .page-header h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+    }
+    .page-header p {
+      margin: 0;
+      font-size: 14px;
+      color: #e5e7eb;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .assignment-section {
+      margin: 24px 0 32px;
+    }
+    .assignment-section > h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+    .section-intro {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #4b5563;
+    }
+    .section-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      padding: 16px 16px 20px;
+    }
+
+    /* -------------------- A1 styles (scoped) -------------------- */
+    #a1 header {
+      background: #0b5fff;
+      color: #fff;
+      padding: 16px 20px;
+      border-radius: 10px 10px 0 0;
+      margin: -16px -16px 0 -16px;
+    }
+    #a1 header h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+    #a1 header small { opacity: .9; }
+
+    #a1 .a1-main {
+      margin-top: 12px;
+    }
+
+    #a1 .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.04);
+    }
+    #a1 .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    #a1 .toolbar button {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    #a1 .toolbar .status {
+      margin-left: auto;
+      font-size: 12px;
+      color: #374151;
+    }
+    #a1 .wrap { overflow-x: auto; }
+
+    #a1 table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    #a1 th, #a1 td {
+      border-bottom: 1px solid #f0f0f0;
+      padding: 10px 12px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    #a1 th:first-child, #a1 td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: #fff;
+    }
+    #a1 thead th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+    #a1 tfoot td {
+      background: #fafafa;
+      font-size: 12px;
+      color: #4b5563;
+    }
+    #a1 .muted { color: #6b7280; }
+    #a1 .error { color: #b91c1c; }
+    #a1 .legend {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #4b5563;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    /* -------------------- A2 styles (scoped) -------------------- */
+    #a2 header {
+      padding: 16px 0 6px;
+    }
+    #a2 h1 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+    #a2 p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    #a2 .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 0 28px;
+    }
+
+    #a2 table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+    }
+    #a2 thead th {
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      border-bottom: 2px solid #e5e7eb;
+      text-align: center;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      z-index: 1;
+    }
+    #a2 tbody td {
+      border-bottom: 1px solid #f0f2f5;
+      text-align: center;
+      padding: 10px;
+      background: #ffffff;
+    }
+
+    #a2 .thumb {
+      width: 110px;
+      height: 110px;
+      display: inline-block;
+      background: #ffffff;
+      border: 1px solid #f1f5f9;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    #a2 .thumb svg {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      transform-origin: 50% 50%;
+    }
+
+    #a2 .mirror svg { transform: scaleX(-1); }
+    #a2 .rotate svg { transform: rotate(180deg); }
+    #a2 .squash svg { transform: scaleY(0.5); }
+    #a2 .gray svg   { filter: grayscale(100%); }
+
+    #a2 .row-label {
+      text-align: left;
+      font-size: 0.85rem;
+      color: #666;
+    }
+    #a2 .row-label strong { color: #111; }
+
+    @media (max-width: 800px) {
+      #a2 .thumb { width: 84px; height: 84px; }
+      #a2 thead th { font-size: 0.85rem; }
+    }
+
+    /* -------------------- A3 styles (scoped) -------------------- */
+    #a3 h1, #a3 h2 {
+      margin: 8px 0 12px;
+    }
+    #a3 .wrap {
+      max-width: 960px;
+      margin: auto;
+    }
+    #a3 .chart {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 18px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+    #a3 .title {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    #a3 .hint {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    #a3 svg {
+      width: 100%;
+      height: 320px;
+    }
+    #a3 .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+    }
+    #a3 .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    #a3 .legend .off {
+      opacity: .35;
+      text-decoration: line-through;
+    }
+    #a3 .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    #a3 .tip {
+      position: absolute;
+      pointer-events: none;
+      background: #111;
+      color: #fff;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      opacity: 0;
+      transform: translate(-50%,-120%);
+    }
+
+    /* -------------------- A4 styles (scoped) -------------------- */
+    #a4 #chart-container {
+      background: #fff;
+      padding: 16px 24px 24px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      max-width: 1100px;
+    }
+    #a4 h1 {
+      margin-bottom: 5px;
+      font-size: 24px;
+    }
+    #a4 h2 {
+      margin-top: 0;
+      font-size: 15px;
+      font-weight: normal;
+      color: #555;
+      max-width: 900px;
+    }
+    #a4 .tooltip {
+      position: absolute;
+      padding: 6px 10px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      font-size: 12px;
+      border-radius: 4px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 9999;
+    }
+    #a4 .axis text {
+      font-size: 11px;
+    }
+    #a4 .legend text {
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top-level Assignment 5 header -->
+  <header class="page-header">
+    <h1>IDV Assignment 5 – Integrated A1–A4</h1>
+    <p>Unified page combining: PSI API table, SVG effects grid, D3 charts, and robustness heatmap.</p>
+  </header>
+
+  <main>
+    <!-- Overview section (you可以按需要改文字) -->
+    <section id="overview" class="assignment-section">
+      <h2>Overview</h2>
+      <p class="section-intro">
+        This page integrates my previous IDV Assignments 1–4 into a single coherent layout.
+        Each section keeps its original functionality while using a consistent structure and spacing.
+      </p>
+      <div class="section-card">
+        <ul>
+          <li><strong>Assignment 1:</strong> Singapore PSI realtime data table from data.gov.sg API.</li>
+          <li><strong>Assignment 2:</strong> 10×5 SVG effects grid with transforms and filters.</li>
+          <li><strong>Assignment 3:</strong> Five interactive D3 charts (grouped bar, multi-line, scatter + brush, force network, Venn).</li>
+          <li><strong>Assignment 4:</strong> Robust accuracy heatmap for different models and attacks.</li>
+        </ul>
+        <p style="font-size:14px;color:#4b5563;margin-top:8px;">
+          Integration challenges mainly came from unifying different HTML/CSS templates and preventing conflicts between
+          D3-based scripts and tooltips. I solved this by scoping styles per section, using unique container IDs,
+          and renaming overlapping elements (for example, the tooltip IDs used in Assignments 3 and 4).
+        </p>
+        <p style="font-size:14px;color:#4b5563;margin-top:4px;">
+          The most challenging part to integrate was <strong>Assignment 3</strong>, because it contains multiple
+          interactive charts that share a global tooltip and rely on D3 transitions. Careful scoping and ordering of
+          scripts was required to keep all charts working correctly.
+        </p>
+      </div>
+    </section>
+
+    <!-- ---------------- Assignment 1 ---------------- -->
+    <section id="a1" class="assignment-section">
+      <h2>Assignment 1 – Singapore PSI API Table</h2>
+      <p class="section-intro">
+        API-driven data table using <code>https://api.data.gov.sg/v1/environment/psi</code>, showing readings across regions.
+      </p>
+
+      <div class="section-card">
+        <header>
+          <h1>Singapore PSI — Realtime Readings</h1>
+          <small>Source: <code>https://api.data.gov.sg/v1/environment/psi</code></small>
+        </header>
+
+        <div class="a1-main">
+          <div class="card">
+            <div class="toolbar">
+              <button id="refreshBtn" title="Fetch latest">Refresh</button>
+              <span class="status" id="status">Loading…</span>
+            </div>
+            <div class="wrap">
+              <table id="psiTable" aria-live="polite">
+                <thead id="thead"></thead>
+                <tbody id="tbody"></tbody>
+                <tfoot>
+                  <tr><td colspan="99" id="meta" class="muted">—</td></tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="legend">
+              This table lists every reading returned by the API (e.g., <code>o3_sub_index</code> to
+              <code>psi_twenty_four_hourly</code>) across all regions (national, north, south, east, west, central).
+            </div>
+          </div>
+
+          <p class="muted" style="margin-top:16px">
+            Tip: If you see nothing, try again — occasionally the API may have a brief empty window while it rolls to a new timestamp.
+          </p>
+          <p id="error" class="error"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- Assignment 2 ---------------- -->
+    <section id="a2" class="assignment-section">
+      <h2>Assignment 2 – SVG Effects Grid</h2>
+      <p class="section-intro">
+        10 asymmetric SVG icons transformed by mirror, rotation, scaling, and grayscale filters in a 10×5 grid.
+      </p>
+
+      <div class="section-card">
+        <header class="wrap">
+          <h1>SVG Effects Grid (10 × 5)</h1>
+          <p>Columns: <strong>Original</strong> · <strong>Mirror (LR)</strong> · <strong>Rotate 180°</strong> · <strong>Vertical 50%</strong> · <strong>Grayscale</strong>. Background is pure white.</p>
+        </header>
+
+        <main class="wrap">
+          <table aria-label="SVG effects table">
+            <thead>
+              <tr>
+                <th>Original</th>
+                <th>Mirror (LR)</th>
+                <th>Rotate 180°</th>
+                <th>Vertical 50%</th>
+                <th>Grayscale</th>
+              </tr>
+            </thead>
+            <tbody id="grid"></tbody>
+          </table>
+        </main>
+
+        <!-- hidden SVG symbol defs -->
+        <svg width="0" height="0" style="position:absolute; left:-9999px; top:-9999px" aria-hidden="true">
+          <defs>
+            <!-- 1: Irregular polygon (asymmetric) -->
+            <symbol id="s1" viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <polygon points="10,15 82,22 61,58 33,92 12,50" fill="#ff6b6b" />
+              <circle cx="70" cy="70" r="6" fill="#1f6feb"/>
+            </symbol>
+
+            <!-- 2: Right-pointing arrow with notch -->
+            <symbol id="s2" viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <path d="M12 28 H56 V16 L90 40 56 64 V52 H12 Z" fill="#10b981"/>
+              <rect x="20" y="36" width="14" height="8" fill="#ef4444"/>
+            </symbol>
+
+            <!-- 3: Teardrop offset to left -->
+            <symbol id="s3" viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <path d="M45 14 C30 40, 28 48, 28 58 C28 72, 39 82, 52 82 C65 82, 76 72, 76 58 C76 42, 58 31, 45 14 Z"
+                    fill="#8b5cf6"/>
+              <circle cx="54" cy="58" r="6" fill="#f59e0b"/>
+            </symbol>
+
+            <!-- 4: Skewed L with dot -->
+            <symbol id="s4" viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <rect x="14" y="18" width="18" height="56" fill="#2563eb" transform="skewY(6)"/>
+              <rect x="26" y="66" width="58" height="16" fill="#dc2626"/>
+              <circle cx="78" cy="30" r="5" fill="#16a34a"/>
+            </symbol>
+
+            <!-- 5: Wavy path ribbon -->
+            <symbol id="s5" viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <path d="M12 70 C30 40, 52 90, 88 18" stroke="#f97316" stroke-width="10" fill="none" stroke-linecap="round"/>
+              <rect x="62" y="22" width="10" height="10" fill="#0ea5e9" transform="rotate(20 67 27)"/>
+            </symbol>
+
+            <!-- 6: Off-center star burst -->
+            <symbol id="s6" viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <path d="M60 12 L67 38 L94 38 L72 54 L80 82 L60 66 L40 82 L48 54 L26 38 L53 38 Z" fill="#22c55e"/>
+              <circle cx="28" cy="74" r="6" fill="#f43f5e"/>
+            </symbol>
+
+            <!-- 7: Asymmetric leaf pair -->
+            <symbol id="s7" viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <path d="M18 64 C36 42, 58 46, 68 28 C58 66, 32 72, 18 64 Z" fill="#84cc16"/>
+              <path d="M70 22 C84 30, 90 52, 84 68 C76 54, 70 40, 70 22 Z" fill="#06b6d4"/>
+              <rect x="46" y="60" width="4" height="22" fill="#7c3aed"/>
+            </symbol>
+
+            <!-- 8: Offset triangle with side dot -->
+            <symbol id="s8" viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <polygon points="20,80 70,20 86,86" fill="#e11d48"/>
+              <circle cx="32" cy="40" r="5" fill="#14b8a6"/>
+            </symbol>
+
+            <!-- 9: Bent pipe shape -->
+            <symbol id="s9" viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <path d="M18 20 H58 a10 10 0 0 1 10 10 V78 H54 V36 H18 Z" fill="#0ea5e9"/>
+              <rect x="62" y="62" width="18" height="8" fill="#fb923c"/>
+            </symbol>
+
+            <!-- 10: Off-center heart-ish blob -->
+            <symbol id="s10" viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <path d="M44 28 C38 16, 20 20, 20 36 C20 50, 36 58, 50 70 C64 58, 80 50, 80 36 C80 22, 62 20, 56 30 C52 22, 48 22, 44 28 Z"
+                    fill="#ef4444"/>
+              <circle cx="70" cy="22" r="4" fill="#3b82f6"/>
+            </symbol>
+          </defs>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ---------------- Assignment 3 ---------------- -->
+    <section id="a3" class="assignment-section">
+      <h2>Assignment 3 – Five Interactive D3 Charts</h2>
+      <p class="section-intro">
+        Grouped bar, multi-line with legend toggle, scatterplot with brush, word network, and a 3-set Venn diagram – each with transitions and interactions.
+      </p>
+
+      <div class="section-card">
+        <div class="wrap">
+          <h1>Assignment 3 – 5 Simple D3.js Charts</h1>
+          <p>Each chart has ≥1 transition and ≥1 interaction. Values are approximate.</p>
+
+          <!-- 1. 分组柱状图 -->
+          <div class="chart">
+            <div class="title">
+              <h2>1) Grouped Bar</h2>
+              <span class="hint">Interaction: hover to see values. Transition: bars grow from 0.</span>
+            </div>
+            <div id="bar"></div>
+          </div>
+
+          <!-- 2. 多系列折线（图例开关） -->
+          <div class="chart">
+            <div class="title">
+              <h2>2) Multi-line (Legend Toggle)</h2>
+              <span class="hint">Interaction: click legend to show/hide. Transition: lines draw in.</span>
+            </div>
+            <div class="legend" id="line-legend"></div>
+            <div id="line"></div>
+          </div>
+
+          <!-- 3. 散点图 + 矩形刷选 -->
+          <div class="chart" id="chart-scatter">
+            <div class="title">
+              <h2>3) Scatterplot + Brush</h2>
+              <span class="hint">Interaction: drag a rectangle to select points; hover to see (x, y). Transition: points grow in.</span>
+            </div>
+            <div id="scatter"></div>
+          </div>
+
+          <!-- 4. 力导向词网络（仅拖拽 + 淡入） -->
+          <div class="chart">
+            <div class="title">
+              <h2>4) Word Network</h2>
+              <span class="hint">Interaction: drag nodes; hover to read label. Transition: nodes fade in.</span>
+            </div>
+            <div id="net"></div>
+          </div>
+
+          <!-- 5. 三集合 Venn（点击强调） -->
+          <div class="chart">
+            <div class="title">
+              <h2>5) 3-Set Venn (approx.)</h2>
+              <span class="hint">Interaction: click a circle to emphasize. Transition: circles expand from radius 0.</span>
+            </div>
+            <div id="venn"></div>
+          </div>
+        </div>
+
+        <!-- tooltip for A3 (renamed id to avoid clash with A4) -->
+        <div class="tip" id="tooltip-a3"></div>
+      </div>
+    </section>
+
+    <!-- ---------------- Assignment 4 ---------------- -->
+    <section id="a4" class="assignment-section">
+      <h2>Assignment 4 – Robustness Accuracy Heatmap</h2>
+      <p class="section-intro">
+        Heatmap of robust accuracy for multiple models under different adversarial attacks, with tooltip and color legend.
+      </p>
+
+      <div class="section-card">
+        <div id="chart-container">
+          <h1>Model Robust Accuracy under Different Attacks</h1>
+          <h2>
+            Each cell shows the accuracy (%) of a model under a specific adversarial attack.
+            Darker color means higher accuracy.
+          </h2>
+
+          <div id="chart"></div>
+        </div>
+
+        <div id="tooltip" class="tooltip"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ------------- Scripts ------------- -->
+
+  <!-- A1 script (unchanged) -->
+  <script>
+    const API = "https://api.data.gov.sg/v1/environment/psi";
+    const thead = document.getElementById("thead");
+    const tbody = document.getElementById("tbody");
+    const meta  = document.getElementById("meta");
+    const statusEl = document.getElementById("status");
+    const errorEl = document.getElementById("error");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    async function fetchPSI() {
+      statusEl.textContent = "Loading…";
+      errorEl.textContent = "";
+      try {
+        const res = await fetch(API, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const items = Array.isArray(data.items) ? data.items : [];
+        if (items.length === 0) {
+          throw new Error("No items in response.");
+        }
+
+        const item = items[0];
+        const readings = item.readings || {};
+        const readingNames = Object.keys(readings).sort();
+
+        const firstReading = readings[readingNames[0]] || {};
+        const regionNames = Object.keys(firstReading).sort();
+
+        thead.innerHTML = "";
+        const thRow = document.createElement("tr");
+        const thReading = document.createElement("th");
+        thReading.textContent = "Reading";
+        thRow.appendChild(thReading);
+        for (const region of regionNames) {
+          const th = document.createElement("th");
+          th.textContent = region;
+          thRow.appendChild(th);
+        }
+        thead.appendChild(thRow);
+
+        tbody.innerHTML = "";
+        for (const readingKey of readingNames) {
+          const row = document.createElement("tr");
+          const nameCell = document.createElement("td");
+          nameCell.textContent = readingKey;
+          row.appendChild(nameCell);
+
+          const regionObj = readings[readingKey] || {};
+          for (const region of regionNames) {
+            const td = document.createElement("td");
+            const val = regionObj[region];
+            td.textContent = (val ?? "") === "" ? "—" : Number.isFinite(val) ? Number(val).toFixed(2) : val;
+            row.appendChild(td);
+          }
+          tbody.appendChild(row);
+        }
+
+        const ts = item.timestamp || data.update_timestamp || data.api_info?.status;
+        meta.textContent = `Timestamp: ${ts || "unknown"} · Regions: ${regionNames.join(", ")} · Readings: ${readingNames.length}`;
+
+        statusEl.textContent = "Loaded";
+      } catch (err) {
+        statusEl.textContent = "Error";
+        errorEl.textContent = `Failed to load PSI data: ${err.message}`;
+        thead.innerHTML = "";
+        tbody.innerHTML = "";
+        meta.textContent = "—";
+      }
+    }
+
+    refreshBtn.addEventListener("click", fetchPSI);
+    fetchPSI();
+  </script>
+
+  <!-- A2 script (unchanged) -->
+  <script>
+    const shapes = ["s1","s2","s3","s4","s5","s6","s7","s8","s9","s10"];
+    const effects = [
+      { cls: "",       label: "Original" },
+      { cls: "mirror", label: "Mirror (LR)" },
+      { cls: "rotate", label: "Rotate 180°" },
+      { cls: "squash", label: "Vertical 50%" },
+      { cls: "gray",   label: "Grayscale" }
+    ];
+
+    const tbody2 = document.getElementById("grid");
+
+    shapes.forEach((id, rowIdx) => {
+      const tr = document.createElement("tr");
+
+      effects.forEach((eff) => {
+        const td = document.createElement("td");
+        td.className = "cell " + (eff.cls || "");
+        const wrap = document.createElement("div");
+        wrap.className = "thumb";
+        wrap.setAttribute("role", "img");
+        wrap.setAttribute("aria-label", `Row ${rowIdx+1}, ${eff.label}`);
+
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+
+        const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+        use.setAttributeNS("http://www.w3.org/1999/xlink", "href", `#${id}`);
+        svg.appendChild(use);
+
+        wrap.appendChild(svg);
+        td.appendChild(wrap);
+        tr.appendChild(td);
+      });
+
+      tbody2.appendChild(tr);
+    });
+  </script>
+
+  <!-- A3 script (tooltip id renamed to tooltip-a3) -->
+  <script>
+  // ---------- tooltip ----------
+  const tip = d3.select("#tooltip-a3");
+  function showTip(html, e){ tip.html(html).style("opacity",1).style("left",e.pageX+"px").style("top",e.pageY+"px"); }
+  function hideTip(){ tip.style("opacity",0); }
+
+  // ---------- 1) Grouped Bar ----------
+  (function(){
+    const data = [
+      {name:"BERT",v1:74.4,v2:64.8},
+      {name:"RoBERTa",v1:81.9,v2:65.5},
+      {name:"BART",v1:73.1,v2:63.5}
+    ];
+    const w=900,h=320,m={t:20,r:20,b:40,l:48};
+    const svg=d3.select("#bar").append("svg").attr("viewBox",`0 0 ${w} ${h}`);
+    const g=svg.append("g").attr("transform",`translate(${m.l},${m.t})`);
+    const x=d3.scaleBand().domain(data.map(d=>d.name)).range([0,w-m.l-m.r]).padding(.35);
+    const y=d3.scaleLinear().domain([0,100]).nice().range([h-m.t-m.b,0]);
+    const inner=d3.scaleBand().domain(["v1","v2"]).range([0,x.bandwidth()]).padding(.25);
+    g.append("g").attr("transform",`translate(0,${h-m.t-m.b})`).call(d3.axisBottom(x));
+    g.append("g").call(d3.axisLeft(y));
+    g.selectAll("g.grp").data(data).enter().append("g")
+     .attr("class","grp").attr("transform",d=>`translate(${x(d.name)},0)`)
+     .selectAll("rect").data(d=>["v1","v2"].map(k=>({k,v:d[k],name:d.name}))).enter()
+     .append("rect").attr("x",d=>inner(d.k)).attr("y",y(0)).attr("width",inner.bandwidth()).attr("height",0)
+     .on("mousemove",(e,d)=>showTip(`${d.name} ${d.k}: ${d.v}%`,e)).on("mouseleave",hideTip)
+     .transition().duration(800).attr("y",d=>y(d.v)).attr("height",d=>y(0)-y(d.v));
+  })();
+
+  // ---------- 2) Multi-line (Legend Toggle) ----------
+  (function(){
+    const series=["set","seq","vec","e2e"], colors=d3.schemeTableau10.slice(0,4);
+    const years=d3.range(2000,2021);
+    const data=years.map(y=>({year:new Date(y,0,1),
+      set:Math.random()+.2, seq:Math.random()+.15, vec:Math.random()+.1, e2e:Math.random()+.05}));
+    const w=900,h=320,m={t:20,r:20,b:40,l:48};
+    const svg=d3.select("#line").append("svg").attr("viewBox",`0 0 ${w} ${h}`);
+    const g=svg.append("g").attr("transform",`translate(${m.l},${m.t})`);
+    const x=d3.scaleTime().domain(d3.extent(data,d=>d.year)).range([0,w-m.l-m.r]);
+    const y=d3.scaleLinear().domain([0,d3.max(data,d=>d3.max(series,s=>d[s]))]).nice().range([h-m.t-m.b,0]);
+    g.append("g").attr("transform",`translate(0,${h-m.t-m.b})`).call(d3.axisBottom(x).ticks(6));
+    g.append("g").call(d3.axisLeft(y));
+    const line=d3.line().x(d=>x(d.year)).y(d=>y(d.value)).curve(d3.curveMonotoneX);
+    const paths=new Map();
+    series.forEach((s,i)=>{
+      const arr=data.map(d=>({year:d.year,value:d[s]}));
+      const p=g.append("path").datum(arr).attr("fill","none").attr("stroke",colors[i]).attr("stroke-width",2)
+        .attr("d",d3.line().x(d=>x(d.year)).y(()=>y(0))(arr))
+        .transition().duration(900).attr("d",line).selection();
+      paths.set(s,p);
+    });
+    const legend=d3.select("#line-legend");
+    series.forEach((s,i)=>{
+      const item=legend.append("span");
+      item.append("span").attr("class","swatch").style("background",colors[i]);
+      item.append("span").text(s);
+      item.on("click",()=>{
+        const v=paths.get(s).attr("visibility")!=="hidden";
+        paths.get(s).attr("visibility", v?"hidden":"visible");
+        item.classed("off",v);
+      });
+    });
+  })();
+
+  // ---------- 3) Scatterplot + Brush ----------
+  (function renderScatter(){
+    const w = 900, h = 320, m = {t:20,r:20,b:40,l:48};
+    const svg = d3.select("#scatter").append("svg").attr("viewBox", `0 0 ${w} ${h}`);
+    const g   = svg.append("g").attr("transform",`translate(${m.l},${m.t})`);
+    const innerW = w - m.l - m.r, innerH = h - m.t - m.b;
+
+    const rnd = d3.randomNormal;
+    const cluster = (cx, cy, n=60, sx=.8, sy=.6) =>
+      d3.range(n).map(()=>({ x: rnd(cx, sx)(), y: rnd(cy, sy)() }));
+    const data = [...cluster(1.2, 1.0, 70), ...cluster(3.2, 2.0, 70)];
+
+    const x = d3.scaleLinear().domain(d3.extent(data,d=>d.x)).nice().range([0, innerW]);
+    const y = d3.scaleLinear().domain(d3.extent(data,d=>d.y)).nice().range([innerH, 0]);
+    g.append("g").attr("transform",`translate(0,${innerH})`).call(d3.axisBottom(x));
+    g.append("g").call(d3.axisLeft(y));
+
+    const dots = g.selectAll("circle").data(data).enter().append("circle")
+      .attr("cx", d=>x(d.x)).attr("cy", d=>y(d.y))
+      .attr("r", 0).attr("fill", "#1f77b4").attr("opacity", 0.85)
+      .on("mousemove",(e,d)=>showTip(`x=${d.x.toFixed(2)}, y=${d.y.toFixed(2)}`, e))
+      .on("mouseleave", hideTip)
+      .transition().duration(500).attr("r", 4).selection();
+
+    const brush = d3.brush()
+      .extent([[0,0],[innerW,innerH]])
+      .on("start brush end", ({selection}) => {
+        if(!selection){ dots.attr("opacity",0.85); return; }
+        const [[x0,y0],[x1,y1]] = selection;
+        dots.attr("opacity", d => (x0<=x(d.x)&&x(d.x)<=x1 && y0<=y(d.y)&&y(d.y)<=y1) ? 1 : 0.15);
+      });
+
+    g.append("g").attr("class","brush").call(brush);
+  })();
+
+  // ---------- 4) Force-directed Network ----------
+  (function(){
+    const nodes=[{id:"earthquake"},{id:"tremor"},{id:"tsunami"},{id:"crowd"},{id:"protest"},{id:"strike"},{id:"collapse"},{id:"shaking"},{id:"riot"}];
+    const links=[{source:"earthquake",target:"tremor"},{source:"earthquake",target:"tsunami"},{source:"tsunami",target:"collapse"},
+                 {source:"crowd",target:"protest"},{source:"protest",target:"strike"},{source:"crowd",target:"riot"},
+                 {source:"shaking",target:"tremor"},{source:"strike",target:"riot"}];
+    const w=900,h=320,svg=d3.select("#net").append("svg").attr("viewBox",`0 0 ${w} ${h}`);
+    const sim=d3.forceSimulation(nodes)
+      .force("link",d3.forceLink(links).id(d=>d.id).distance(90))
+      .force("charge",d3.forceManyBody().strength(-200))
+      .force("center",d3.forceCenter(w/2,h/2));
+    const line=svg.append("g").selectAll("line").data(links).enter().append("line").attr("stroke","#999").attr("stroke-opacity",.6);
+    const node=svg.append("g").selectAll("circle").data(nodes).enter().append("circle").attr("r",8).attr("fill","#1f77b4").attr("opacity",0)
+      .call(d3.drag().on("start",dragstarted).on("drag",dragged).on("end",dragended))
+      .on("mousemove",(e,d)=>showTip(d.id,e)).on("mouseleave",hideTip)
+      .transition().duration(500).attr("opacity",1).selection();
+    const label=svg.append("g").selectAll("text").data(nodes).enter().append("text").attr("font-size",12).attr("dy",-12).text(d=>d.id);
+    sim.on("tick",()=>{ line.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
+                        node.attr("cx",d=>d.x).attr("cy",d=>d.y); label.attr("x",d=>d.x).attr("y",d=>d.y); });
+    function dragstarted(e,d){ if(!e.active) sim.alphaTarget(.3).restart(); d.fx=d.x; d.fy=d.y; }
+    function dragged(e,d){ d.fx=e.x; d.fy=e.y; }
+    function dragended(e,d){ if(!e.active) sim.alphaTarget(0); d.fx=null; d.fy=null; }
+  })();
+
+  // ---------- 5) Venn (approx.) ----------
+  (function(){
+    const w=900,h=320,svg=d3.select("#venn").append("svg").attr("viewBox",`0 0 ${w} ${h}`);
+    const g=svg.append("g").attr("transform","translate(180,30)");
+    const circles=[{cx:180,cy:130,r:100,label:"Delete"},{cx:250,cy:130,r:100,label:"Replace"},{cx:215,cy:195,r:100,label:"Rewrite"}];
+    const fills=["#8da0cb","#cab2d6","#fdbf6f"];
+    g.selectAll("circle").data(circles).enter().append("circle")
+      .attr("cx",d=>d.cx).attr("cy",d=>d.cy).attr("r",0).attr("fill",(d,i)=>fills[i]).attr("opacity",.45)
+      .on("click",function(){ d3.select(this).transition().duration(200).attr("opacity", +d3.select(this).attr("opacity")===.45? .8:.45); })
+      .transition().duration(500).attr("r",d=>d.r);
+    g.selectAll("text").data(circles).enter().append("text").attr("x",d=>d.cx).attr("y",d=>d.cy-d.r-8).attr("text-anchor","middle").text(d=>d.label);
+    g.append("text").attr("x",215).attr("y",165).attr("text-anchor","middle").style("font-weight","600").text("VII");
+  })();
+  </script>
+
+  <!-- A4 script (unchanged, uses d3 from CDN above) -->
+  <script>
+    const rawData = {
+      "No Attack": {
+        "ERM": 94.85, "DA": 94.21, "PGDT": 84.38, "TRADES": 80.42,
+        "MART": 81.54, "RS": 89.45, "IBP": 48.4, "PRL": 93.82, "TandT": 94.23
+      },
+      "TIFGSM": {
+        "ERM": 35.1, "DA": 33.0, "PGDT": 65.7, "TRADES": 62.9,
+        "MART": 69.1, "RS": 45.4, "IBP": 40.2, "PRL": 34.0, "TandT": 92.8
+      },
+      "MIFGSM": {
+        "ERM": 0.0, "DA": 0.0, "PGDT": 50.9, "TRADES": 51.9,
+        "MART": 50.5, "RS": 5.8, "IBP": 38.1, "PRL": 0.0, "TandT": 92.8
+      },
+      "DIFGSM": {
+        "ERM": 1.0, "DA": 0.0, "PGDT": 51.75, "TRADES": 50.5,
+        "MART": 53.6, "RS": 4.1, "IBP": 38.1, "PRL": 3.1, "TandT": 92.8
+      },
+      "VMIFGSM": {
+        "ERM": 0.0, "DA": 0.0, "PGDT": 51.1, "TRADES": 50.9,
+        "MART": 51.9, "RS": 4.1, "IBP": 38.1, "PRL": 0.0, "TandT": 93.9
+      },
+      "TPGD": {
+        "ERM": 38.1, "DA": 39.2, "PGDT": 69.3, "TRADES": 69.1,
+        "MART": 70.1, "RS": 48.5, "IBP": 50.0, "PRL": 28.9, "TandT": 91.8
+      },
+      "FGSM": {
+        "ERM": 29.9, "DA": 25.8, "PGDT": 57.95, "TRADES": 54.6,
+        "MART": 61.9, "RS": 28.9, "IBP": 38.1, "PRL": 25.8, "TandT": 93.8
+      },
+      "RFGSM": {
+        "ERM": 0.0, "DA": 0.0, "PGDT": 49.15, "TRADES": 50.4,
+        "MART": 48.5, "RS": 3.7, "IBP": 38.1, "PRL": 0.0, "TandT": 90.0
+      },
+      "BIM": {
+        "ERM": 0.0, "DA": 0.0, "PGDT": 52.0, "TRADES": 57.2,
+        "MART": 47.4, "RS": 2.1, "IBP": 38.1, "PRL": 0.0, "TandT": 90.7
+      },
+      "FAB": {
+        "ERM": 1.0, "DA": 2.1, "PGDT": 43.0, "TRADES": 46.4,
+        "MART": 40.2, "RS": 5.3, "IBP": 38.1, "PRL": 4.1, "TandT": 90.1
+      },
+      "CW": {
+        "ERM": 0.0, "DA": 0.0, "PGDT": 32.2, "TRADES": 35.1,
+        "MART": 29.9, "RS": 1.0, "IBP": 40.2, "PRL": 1.0, "TandT": 92.9
+      }
+    };
+
+    const margin = { top: 60, right: 40, bottom: 90, left: 160 };
+    const width = 900 - margin.left - margin.right;
+    const height = 600 - margin.top - margin.bottom;
+
+    const svg4 = d3.select("#chart")
+      .append("svg")
+      .attr("width", width + margin.left + margin.right)
+      .attr("height", height + margin.top + margin.bottom)
+      .append("g")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const tooltip4 = d3.select("#tooltip");
+
+    const attacks = Object.keys(rawData);
+    const methods = Object.keys(rawData[attacks[0]]);
+
+    const data4 = [];
+    attacks.forEach(a => {
+      methods.forEach(m => {
+        data4.push({
+          attack: a,
+          method: m,
+          value: rawData[a][m]
+        });
+      });
+    });
+
+    const x4 = d3.scaleBand()
+      .domain(methods)
+      .range([0, width])
+      .padding(0.05);
+
+    const y4 = d3.scaleBand()
+      .domain(attacks)
+      .range([0, height])
+      .padding(0.05);
+
+    const color4 = d3.scaleSequential()
+      .domain([0, 100])
+      .interpolator(d3.interpolateBlues);
+
+    svg4.append("g")
+      .attr("transform", `translate(0, ${height})`)
+      .call(d3.axisBottom(x4))
+      .selectAll("text")
+      .attr("transform", "rotate(-30)")
+      .style("text-anchor", "end");
+
+    svg4.append("g").call(d3.axisLeft(y4));
+
+    svg4.append("text")
+      .attr("x", width / 2)
+      .attr("y", -25)
+      .attr("text-anchor", "middle")
+      .style("font-size", "18px")
+      .style("font-weight", "bold")
+      .text("Robust Accuracy Heatmap");
+
+    const cells = svg4.selectAll("rect")
+      .data(data4)
+      .enter()
+      .append("rect")
+      .attr("x", d => x4(d.method))
+      .attr("y", d => y4(d.attack))
+      .attr("width", x4.bandwidth())
+      .attr("height", y4.bandwidth())
+      .style("fill", d => color4(d.value))
+      .style("stroke", "#fff")
+      .style("opacity", 0);
+
+    cells
+      .transition()
+      .duration(800)
+      .delay((d, i) => i * 5)
+      .style("opacity", 1);
+
+    cells.on("mouseover", (event, d) => {
+      d3.select(event.currentTarget).style("stroke", "#000");
+
+      tooltip4
+        .style("opacity", 1)
+        .html(
+          `<strong>Attack:</strong> ${d.attack}<br>
+           <strong>Model:</strong> ${d.method}<br>
+           <strong>Accuracy:</strong> ${d.value.toFixed(2)}%`
+        )
+        .style("left", (event.pageX + 10) + "px")
+        .style("top", (event.pageY - 28) + "px");
+    })
+    .on("mousemove", event => {
+      tooltip4
+        .style("left", (event.pageX + 10) + "px")
+        .style("top", (event.pageY - 28) + "px");
+    })
+    .on("mouseout", event => {
+      d3.select(event.currentTarget).style("stroke", "#fff");
+      tooltip4.style("opacity", 0);
+    });
+
+    const legendHeight = 180;
+    const legendWidth = 14;
+
+    const legendScale = d3.scaleLinear()
+      .domain([0, 100])
+      .range([legendHeight, 0]);
+
+    const defs4 = svg4.append("defs");
+    const gradient = defs4.append("linearGradient")
+      .attr("id", "legend-gradient")
+      .attr("x1", "0%")
+      .attr("y1", "100%")
+      .attr("x2", "0%")
+      .attr("y2", "0%");
+
+    d3.range(0, 1.01, 0.1).forEach(t => {
+      gradient.append("stop")
+        .attr("offset", `${t * 100}%`)
+        .attr("stop-color", color4(t * 100));
+    });
+
+    const legend = svg4.append("g")
+      .attr("transform", `translate(${width + 40}, ${height/2 - legendHeight/2})`);
+
+    legend.append("rect")
+      .attr("width", legendWidth)
+      .attr("height", legendHeight)
+      .style("fill", "url(#legend-gradient)");
+
+    legend.append("g")
+      .attr("transform", `translate(${legendWidth}, 0)`)
+      .call(d3.axisRight(legendScale).ticks(5).tickFormat(d => d + "%"));
+
+    legend.append("text")
+      .attr("x", legendWidth / 2)
+      .attr("y", -10)
+      .attr("text-anchor", "middle")
+      .style("font-size", "12px")
+      .text("Accuracy");
+  </script>
+</body>
+</html>
